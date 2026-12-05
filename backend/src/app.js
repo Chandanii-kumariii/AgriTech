@@ -16,10 +16,17 @@ const allowedOrigins = env.clientUrl
   .map((origin) => origin.trim())
   .filter(Boolean);
 
+function isAllowedOrigin(origin) {
+  if (!origin || allowedOrigins.includes(origin) || allowedOrigins.includes('*')) {
+    return true;
+  }
+  return /^https:\/\/[a-z0-9-]+\.(vercel\.app|onrender\.com)$/i.test(origin);
+}
+
 app.use(
   cors({
     origin(origin, callback) {
-      if (!origin || allowedOrigins.includes(origin)) {
+      if (isAllowedOrigin(origin)) {
         callback(null, true);
       } else {
         const err = new Error(`Origin ${origin} is not allowed by CORS policy.`);
